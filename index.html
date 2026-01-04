@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👾🐛 Bug Quest: The Debug Adventure</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <div class="header-controls">
+                <h1>👾 Bug Quest <span class="ai-badge">🤖 Powered by Gemini</span></h1>
+                <div class="stats">
+                    <div class="stat">
+                        <span class="label">Level</span>
+                        <span id="current-level">1</span>
+                    </div>
+                    <div class="stat">
+                        <span class="label">HP</span>
+                        <span id="player-hp">100</span>
+                    </div>
+                    <div class="stat">
+                        <span class="label">Score</span>
+                        <span id="score">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="label">Streak</span>
+                        <span id="streak">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="mode-selector">
+                <label for="mode-select">Game Mode:</label>
+                <select id="mode-select">
+                    <option value="normal">Normal Mode</option>
+                    <option value="custom">Custom Code Mode</option>
+                </select>
+                <label for="difficulty-select">Difficulty:</label>
+                <select id="difficulty-select">
+                    <option value="beginner">🟢 Beginner</option>
+                    <option value="intermediate" selected>🟡 Intermediate</option>
+                    <option value="advanced">🟠 Advanced</option>
+                    <option value="expert">🔴 Expert</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Custom Code Upload Section -->
+        <div id="custom-upload-section" style="display: none;">
+            <div class="upload-container">
+                <h2>📁 Upload Your Code</h2>
+                <p>Upload your JavaScript code and let Gemini analyze it for bugs. You'll play through each bug found!</p>
+                <textarea id="custom-code-input" placeholder="Paste your JavaScript code here..."></textarea>
+                <textarea id="custom-code-issues" placeholder="Optionally describe any problems or errors you're facing..." style="margin-top: 10px; min-height: 100px;"></textarea>
+                <div class="actions" style="margin-top: 15px;">
+                    <button id="analyze-code-btn" class="btn-primary">🤖 Analyze with Gemini</button>
+                    <button id="cancel-upload-btn" class="btn-danger">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Normal Game Area -->
+        <div class="game-area" id="normal-game-area">
+            <div class="battle-section">
+                <div class="arena">
+                    <div class="character player">
+                        <div class="name">You</div>
+                        <div class="sprite">🧙‍♂️</div>
+                        <div class="hp-bar">
+                            <div class="hp-fill player-hp"></div>
+                            <div class="hp-text">
+                                <span id="player-hp">100</span>/<span>100</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="vs-text">VS</div>
+
+                    <div class="character monster">
+                        <div class="name" id="monster-name">Loading...</div>
+                        <div class="bug-type" id="bug-type">...</div>
+                        <div class="sprite monster-sprite">👾</div>
+                        <div class="hp-bar">
+                            <div class="hp-fill monster-hp"></div>
+                            <div class="hp-text">
+                                <span id="monster-hp">100</span>/<span id="monster-max-hp">100</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="battle-log">
+                    <h3>📜 Battle Log</h3>
+                    <div id="log-content"></div>
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <div class="level-info">
+                    <h2 id="level-title">Level 1</h2>
+                    <p id="level-description">Loading challenge...</p>
+                </div>
+
+                <div id="feedback" class="feedback"></div>
+
+                <div class="code-editor">
+                    <div class="editor-header">
+                        <span class="filename">📁 debug.js</span>
+                        <div class="editor-actions">
+                            <button id="hint-btn" class="btn-small">💡 Hint</button>
+                            <button id="explain-btn" class="btn-small">🧠 Explain Bug</button>
+                            <button id="reset-btn" class="btn-small">🔄 Reset</button>
+                            <button id="give-up-btn" class="btn-danger btn-small">🏳️ Give Up</button>
+                        </div>
+                    </div>
+                    <textarea id="code-input" spellcheck="false"></textarea>
+                </div>
+
+                <div id="ai-explanation" class="ai-explanation" style="display: none;">
+                    <h4>🤖 Gemini's Explanation</h4>
+                    <div id="ai-explanation-content"></div>
+                </div>
+
+                <div class="actions">
+                    <button id="attack-btn" class="btn-primary">⚔️ Attack (Submit Fix)</button>
+                    <button id="next-level-btn" class="btn-success" style="display: none;">➡️ Next Level</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h2>🤖 AI is generating your challenge...</h2>
+            <p>Gemini is preparing your challenge...</p>
+        </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div id="victory-modal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 Level Complete!</h2>
+            <p id="victory-message"></p>
+            <div id="victory-stats"></div>
+            <div id="ai-feedback-box" class="ai-feedback-box"></div>
+            <button id="continue-btn" class="btn-primary">Continue ➡️</button>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-modal" class="modal">
+        <div class="modal-content gameover">
+            <h2>💀 Game Over</h2>
+            <p>The bugs were too powerful! Try again?</p>
+            <button id="retry-btn" class="btn-primary">🔄 Retry Level</button>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="levels.js"></script>
+    <script src="ai-engine.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
